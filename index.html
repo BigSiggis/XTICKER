@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>XTicker</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body,div,main,aside,header,section,article,footer,span,p,h1,h2,h3{background-color:#000!important}
+:root{--border:#2f3336;--t1:#e7e9ea;--t2:#71767b;--t3:#536471;--blue:#1d9bf0;--green:#00ba7c;--red:#f4212e;--orange:#ff7a00;--f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html{font-size:15px}
+body{color:var(--t1);font-family:var(--f);line-height:1.3125;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:flex;max-width:990px;margin:0 auto;min-height:100vh}
+.main{flex:1;max-width:600px;border-right:1px solid var(--border)}
+.hdr{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hdr-top{padding:0 16px;height:53px;display:flex;align-items:center;justify-content:space-between}
+.hdr-top h1{font-size:20px;font-weight:700}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
+.live-dot{width:8px;height:8px;border-radius:50%;background-color:var(--green)!important;animation:p 2s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.4}}
+.src{font-size:11px;color:var(--t3);padding:0 16px 4px}
+.src.ok{color:var(--green)}
+.tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;height:53px;cursor:pointer;transition:background-color .2s;position:relative;font-size:15px;font-weight:500;color:var(--t2)}
+.tab:hover{background-color:#181818!important}.tab.active{color:var(--t1);font-weight:700}
+.tab.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:4px;border-radius:2px;background-color:var(--blue)!important}
+.row{padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background-color .2s;display:flex;gap:12px}
+.row:hover{background-color:#080808!important}
+.row-rank{font-size:13px;color:var(--t2);min-width:20px;padding-top:2px}
+.row-body{flex:1;min-width:0}.row-cat{font-size:13px;color:var(--t2);margin-bottom:1px}
+.row-name{font-size:15px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.row-name .sym{color:var(--blue)}.row-name .full{font-weight:400;color:var(--t2)}
+.row-stats{display:flex;align-items:center;gap:16px;margin-top:6px;flex-wrap:wrap}
+.row-stat{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--t2)}
+.sbar-track{width:60px;height:4px;border-radius:2px;background-color:#181818!important;overflow:hidden;display:inline-flex}
+.sbar-g{height:100%;background-color:var(--green)!important}.sbar-r{height:100%;background-color:var(--red)!important}
+.row-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;min-width:100px}
+.row-price{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.row-ch{font-size:13px}.row-ch.up{color:var(--green)}.row-ch.down{color:var(--red)}
+.vdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle}
+.vdot.extreme{background-color:var(--red)!important;box-shadow:0 0 6px rgba(244,33,46,.35)}
+.vdot.high{background-color:var(--orange)!important}.vdot.medium{background-color:#ffd400!important}.vdot.low{background-color:var(--t2)!important}
+.sdiv{padding:12px 16px;font-size:13px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.whale{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start;transition:background-color .2s;cursor:pointer}
+.whale:hover{background-color:#080808!important}
+.whale-ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;border:1px solid var(--border)}
+.whale-body{flex:1}.whale-text{font-size:15px;line-height:1.4}.whale-text strong{font-weight:700}.whale-text .hl{color:var(--blue)}
+.whale-time{font-size:13px;color:var(--t2);margin-top:2px}
+.tpost{padding:12px 16px;border-bottom:1px solid var(--border);transition:background-color .2s;cursor:pointer}
+.tpost:hover{background-color:#080808!important}
+.tpost-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tpost-av{width:40px;height:40px;border-radius:50%;background-color:#333!important;flex-shrink:0;overflow:hidden}
+.tpost-av img{width:100%;height:100%;object-fit:cover}
+.tpost-ids{flex:1}.tpost-name{font-size:15px;font-weight:700}.tpost-handle{font-size:15px;color:var(--t2)}
+.tpost-txt{font-size:15px;line-height:1.4;margin-bottom:10px;margin-left:52px;word-wrap:break-word}.tpost-txt .hl{color:var(--blue)}
+.tpost-metrics{display:flex;align-items:center;gap:2px;margin-left:52px}
+.tpost-m{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);padding:8px 0;cursor:pointer;justify-content:center;transition:color .2s}
+.tpost-m svg{width:18px;height:18px;fill:var(--t2);transition:fill .2s}
+.tpost-m:hover{color:var(--blue)}.tpost-m:hover svg{fill:var(--blue)}
+.tpost-m:nth-child(2):hover{color:var(--green)}.tpost-m:nth-child(2):hover svg{fill:var(--green)}
+.tpost-m:nth-child(3):hover{color:#f91880}.tpost-m:nth-child(3):hover svg{fill:#f91880}
+.side{width:350px;flex-shrink:0;padding:0 24px}
+.side-sec{margin-top:16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.side-sec-title{font-size:20px;font-weight:800;padding:12px 0}
+.side-item{padding:12px 0;border-top:1px solid var(--border);transition:background-color .2s;cursor:pointer}
+.side-item:hover{background-color:#080808!important}
+.side-item-label{font-size:13px;color:var(--t2);margin-bottom:1px}
+.side-item-value{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.side-item-sub{font-size:13px;color:var(--t2);margin-top:1px}
+.side-more{padding:16px 0;color:var(--blue);font-size:15px;cursor:pointer;border-top:1px solid var(--border)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.mcell{padding:12px 0;border-bottom:1px solid var(--border)}
+.mcell:nth-child(odd){padding-right:16px;border-right:1px solid var(--border)}
+.mcell:nth-child(even){padding-left:16px}
+.mcell-l{font-size:13px;color:var(--t2)}.mcell-v{font-size:15px;font-weight:700;margin-top:1px}
+.mcell-c{font-size:13px;margin-top:1px}.mcell-c.up{color:var(--green)}.mcell-c.down{color:var(--red)}
+.side-footer{padding:16px 0;font-size:13px;color:var(--t3);line-height:1.8}.side-footer a{color:var(--t3)}
+@media(max-width:1080px){.side{display:none}}
+::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body>
+<div class="layout">
+<main class="main">
+  <div class="hdr">
+    <div class="hdr-top"><h1>XTicker</h1><span class="live"><span class="live-dot"></span> Live</span></div>
+    <div id="src" class="src"></div>
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('trending',this)">Trending</div>
+      <div class="tab" onclick="setTab('bullish',this)">Bullish</div>
+      <div class="tab" onclick="setTab('bearish',this)">Bearish</div>
+      <div class="tab" onclick="setTab('whales',this)">Whales</div>
+    </div>
+  </div>
+  <div id="feed"><div style="padding:40px 16px;text-align:center;color:var(--t2)">Loading prices...</div></div>
+</main>
+<aside class="side">
+  <div class="side-sec" style="margin-top:66px"><div class="side-sec-title">Market Overview</div><div class="mgrid" id="mgrid"></div></div>
+  <div class="side-sec"><div class="side-sec-title">Top Movers</div><div id="movers"></div><div class="side-more">Show more</div></div>
+  <div class="side-sec"><div class="side-sec-title">Whale Activity</div><div id="sw"></div><div class="side-more">Show more</div></div>
+  <div class="side-footer"><a href="#">Terms</a> · <a href="#">Privacy</a> · <a href="#">About</a><br>© 2026 @BigSiggis. All rights reserved.</div>
+</aside>
+</div>
+<script>
+const TK=[
+  {s:"BTC",n:"Bitcoin",cg:"bitcoin",cat:"Crypto"},
+  {s:"ETH",n:"Ethereum",cg:"ethereum",cat:"Crypto"},
+  {s:"SOL",n:"Solana",cg:"solana",cat:"Crypto"},
+  {s:"DOGE",n:"Dogecoin",cg:"dogecoin",cat:"Meme"},
+  {s:"XRP",n:"Ripple",cg:"ripple",cat:"Crypto"},
+  {s:"TRUMP",n:"TRUMP",cg:"official-trump",cat:"Meme"},
+  {s:"PEPE",n:"Pepe",cg:"pepe",cat:"Meme"},
+  {s:"BONK",n:"Bonk",cg:"bonk",cat:"Meme"},
+  {s:"AAVE",n:"Aave",cg:"aave",cat:"DeFi"},
+  {s:"SUI",n:"Sui",cg:"sui",cat:"Layer 1"},
+  {s:"JUP",n:"Jupiter",cg:"jupiter-exchange-solana",cat:"DeFi"},
+  {s:"WIF",n:"dogwifhat",cg:"dogwifcoin",cat:"Meme"},
+  {s:"LINK",n:"Chainlink",cg:"chainlink",cat:"DeFi"},
+  {s:"NVDA",n:"NVIDIA",cg:null,cat:"Stocks"},
+  {s:"TSLA",n:"Tesla",cg:null,cat:"Stocks"},
+];
+let D=TK.map(t=>({...t,p:null,ch:null,buzz:0,sent:50,vol:'low',posts:[]}));
+let WH=[];let tab='trending';let pLive=false;
+
+const fp=p=>{if(!p)return'—';if(p>=1000)return'$'+p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(p>=1)return'$'+p.toFixed(2);if(p>=.001)return'$'+p.toFixed(4);return'$'+p.toFixed(7)};
+const fb=n=>(!n)?'0':n>=1000?(n/1000).toFixed(1)+'K':n+'';
+const fm=n=>{if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n||0};
+const vl=b=>b>=8000?'extreme':b>=4000?'high':b>=1000?'medium':'low';
+const hl=t=>(t||'').replace(/(\$[A-Za-z]{2,10})/g,'<span class="hl">$1</span>');
+const ic={
+  reply:`<svg viewBox="0 0 24 24"><path d="M14.046 2.242l-4.148-.01h-.002c-4.374 0-7.8 3.427-7.8 7.802 0 4.098 3.186 7.206 7.465 7.37v3.828a.85.85 0 0 0 .12.403.744.744 0 0 0 1.034.229c.264-.168 6.473-4.14 8.088-5.506 1.902-1.61 3.04-3.97 3.04-6.324C21.843 5.668 18.421 2.242 14.046 2.242zm-1.6 13.764l-.004-2.652c-3.61-.18-6.147-2.71-6.147-6.14 0-3.274 2.575-5.802 5.8-5.802l4.15.01c3.226 0 5.798 2.528 5.798 5.802 0 1.86-.89 3.67-2.406 4.953-1.126.953-4.466 3.327-7.191 5.153v-1.324z"/></svg>`,
+  repost:`<svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>`,
+  like:`<svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.56-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>`,
+  view:`<svg viewBox="0 0 24 24"><path d="M8.75 21V3h2v18h-2zM18.75 21V8h2v13h-2zM13.75 21v-8h2v8h-2zM3.75 21v-4h2v4h-2z"/></svg>`,
+};
+function spark(up){const pts=[];let v=20;for(let i=0;i<20;i++){v+=(Math.random()-(up?.38:.58))*5;v=Math.max(2,Math.min(38,v));pts.push(v)}const c=pts.map((p,i)=>`${(i/19)*70},${40-p}`).join(' ');return`<svg width="70" height="40" viewBox="0 0 70 40" style="margin-top:4px"><polyline points="${c}" fill="none" stroke="${up?'var(--green)':'var(--red)'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+
+// FETCH LIVE PRICES
+async function fetchPrices(){
+  try{
+    const ids=TK.filter(t=>t.cg).map(t=>t.cg).join(',');
+    const r=await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    D.forEach(t=>{if(t.cg&&d[t.cg]){t.p=d[t.cg].usd;t.ch=parseFloat((d[t.cg].usd_24h_change||0).toFixed(2))}});
+    pLive=true;
+  }catch(e){console.warn('Price fetch:',e)}
+}
+
+// MOCK BUZZ (until X API is wired via backend)
+function mockBuzz(){
+  const b=[12847,9341,8902,7623,5412,6841,5201,5103,3241,2912,2734,2413,2103,3912,4812];
+  D.forEach((t,i)=>{t.buzz=b[i]||2000;t.sent=30+Math.floor(Math.random()*50);t.vol=vl(t.buzz)});
+}
+function mockWhales(){
+  WH=[
+    {icon:'🐋',text:'<strong>Whale Alert</strong> — <span class="hl">500 BTC</span> ($48.9M) from Binance to unknown wallet',time:'2m ago'},
+    {icon:'🧠',text:'<strong>Smart Money</strong> — a16z-linked address accumulated <span class="hl">2.4M $SOL</span>',time:'8m ago'},
+    {icon:'🐋',text:'<strong>Whale Alert</strong> — <span class="hl">15M $DOGE</span> moved to Coinbase',time:'14m ago'},
+    {icon:'🧠',text:'<strong>Smart Money</strong> — Top wallet sniped <span class="hl">$BONK</span> — 890M tokens',time:'22m ago'},
+    {icon:'📤',text:'<strong>Exchange Outflow</strong> — <span class="hl">$ETH</span> net outflow hit 30-day high',time:'31m ago'},
+  ];
+}
+function mockPosts(){
+  const mp=[
+    {text:'$SOL breaking out of the wedge. Next stop $220. Same setup from October.',m:{reply_count:342,retweet_count:1204,like_count:4891,impression_count:128000},a:{name:'defi degen',h:'@DefiDegen'}},
+    {text:'Smart Cashtags about to change everything. Imagine tapping $BTC in a tweet and buying instantly.',m:{reply_count:891,retweet_count:3402,like_count:12400,impression_count:1200000},a:{name:'KALEO',h:'@CryptoKaleo'}},
+    {text:'$BONK up 12% after whale accumulation. Volume just hit ATH on Jupiter.',m:{reply_count:123,retweet_count:567,like_count:2341,impression_count:89000},a:{name:'Solana Daily',h:'@solana_daily'}},
+  ];
+  D.find(t=>t.s==='SOL').posts=[mp[0]];
+  D.find(t=>t.s==='BTC').posts=[mp[1]];
+  D.find(t=>t.s==='BONK').posts=[mp[2]];
+}
+
+// RENDER
+function render(){
+  document.getElementById('src').innerHTML=pLive?'<span style="color:var(--green)">✓ Live prices from CoinGecko</span> · Mock buzz data':'Loading prices...';
+  document.getElementById('src').className='src'+(pLive?' ok':'');
+  let items=[...D].sort((a,b)=>b.buzz-a.buzz);
+  if(tab==='bullish')items=items.filter(t=>t.sent>60);
+  if(tab==='bearish')items=items.filter(t=>t.sent<=50);
+  let h='';
+  if(tab==='whales'){
+    h+='<div class="sdiv">🐋 Live Whale Alerts</div>';
+    h+=WH.map(w=>`<div class="whale"><div class="whale-ico">${w.icon}</div><div class="whale-body"><div class="whale-text">${w.text}</div><div class="whale-time">${w.time}</div></div></div>`).join('');
+    h+='<div class="sdiv">🔥 Top Posts</div>';
+    h+=rPosts();
+  }else{
+    h+=items.map((t,i)=>{const up=(t.ch||0)>0;const cs=t.ch!=null?((up?'+':'')+t.ch.toFixed(2)+'%'):'—';return`<div class="row"><div class="row-rank">${i+1}</div><div class="row-body"><div class="row-cat">${t.cat} · Trending</div><div class="row-name"><span class="sym">$${t.s}</span><span class="full">${t.n}</span></div><div class="row-stats"><div class="row-stat"><span class="vdot ${t.vol}"></span>${fb(t.buzz)} posts</div><div class="row-stat"><span class="sbar-track"><span class="sbar-g" style="width:${t.sent}%"></span><span class="sbar-r" style="width:${100-t.sent}%"></span></span> ${t.sent}% bullish</div></div></div><div class="row-right"><div class="row-price">${fp(t.p)}</div><div class="row-ch ${up?'up':'down'}">${up?'↑':'↓'} ${cs}</div>${spark(up)}</div></div>`}).join('');
+    h+='<div class="sdiv">🔥 Top Posts</div>';
+    h+=rPosts();
+  }
+  document.getElementById('feed').innerHTML=h;
+  rSide(items);
+}
+function rPosts(){
+  let all=[];D.forEach(t=>(t.posts||[]).forEach(p=>all.push({...p,sym:t.s})));
+  all.sort((a,b)=>((b.m?.like_count||0)-(a.m?.like_count||0)));
+  all=all.slice(0,5);
+  if(!all.length)return'';
+  return all.map(p=>{const m=p.m||{};return`<div class="tpost"><div class="tpost-hdr"><div class="tpost-av"></div><div class="tpost-ids"><span class="tpost-name">${p.a?.name||'Anon'}</span> <span class="tpost-handle">${p.a?.h||'@???'}</span></div></div><div class="tpost-txt">${hl(p.text)}</div><div class="tpost-metrics"><div class="tpost-m">${ic.reply}<span>${fm(m.reply_count)}</span></div><div class="tpost-m">${ic.repost}<span>${fm(m.retweet_count)}</span></div><div class="tpost-m">${ic.like}<span>${fm(m.like_count)}</span></div><div class="tpost-m">${ic.view}<span>${fm(m.impression_count)}</span></div></div></div>`}).join('');
+}
+function rSide(items){
+  if(!items)items=[...D].sort((a,b)=>b.buzz-a.buzz);
+  const t4=items.filter(t=>t.p).slice(0,4);
+  document.getElementById('mgrid').innerHTML=t4.map(t=>{const up=(t.ch||0)>0;return`<div class="mcell"><div class="mcell-l">${t.s}</div><div class="mcell-v">${fp(t.p)}</div><div class="mcell-c ${up?'up':'down'}">${t.ch!=null?((up?'+':'')+t.ch.toFixed(2)+'%'):'—'}</div></div>`}).join('');
+  const mv=[...items].filter(t=>t.ch!=null).sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch)).slice(0,5);
+  document.getElementById('movers').innerHTML=mv.map(t=>{const up=(t.ch||0)>0;return`<div class="side-item"><div class="side-item-label">${t.cat}</div><div class="side-item-value"><span style="color:var(--blue)">$${t.s}</span><span style="color:${up?'var(--green)':'var(--red)'};font-weight:400;font-size:13px">${up?'+':''}${(t.ch||0).toFixed(2)}%</span></div><div class="side-item-sub">${fb(t.buzz)} posts · ${t.sent}% bullish</div></div>`}).join('');
+  document.getElementById('sw').innerHTML=WH.slice(0,3).map(w=>`<div class="side-item"><div style="font-size:15px;line-height:1.4">${w.icon} ${w.text}</div><div class="side-item-sub">${w.time}</div></div>`).join('');
+}
+function setTab(t,el){tab=t;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');render()}
+
+// INIT
+mockBuzz();mockWhales();mockPosts();
+fetchPrices().then(render);
+render();
+setInterval(()=>{fetchPrices().then(render)},15000);
+</script>
+</body>
+</html>
